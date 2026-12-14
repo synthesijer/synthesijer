@@ -26,6 +26,7 @@ import synthesijer.ast.Module;
 import synthesijer.ast.Scope;
 import synthesijer.ast.Statement;
 import synthesijer.ast.Type;
+import synthesijer.ast.expr.Literal;
 import synthesijer.ast.statement.BlockStatement;
 import synthesijer.ast.statement.BreakStatement;
 import synthesijer.ast.statement.ContinueStatement;
@@ -96,7 +97,14 @@ public class JCStmtVisitor extends TreeScanner<Void, Void>{
 			//tmp.addInitialize(stepIn(s, scope));
 			tmp.addInitialize(stepIn(s, tmp));
 		}
-		tmp.setCondition(stepIn(that.getCondition(), tmp));
+		if(that.getCondition() != null){
+			tmp.setCondition(stepIn(that.getCondition(), tmp));
+		}else{
+			// for(;;) has no condition; treat it as an infinite loop (always true)
+			Literal cond = new Literal(tmp);
+			cond.setValue(true);
+			tmp.setCondition(cond);
+		}
 		for(StatementTree s: that.getUpdate()){
 			tmp.addUpdate(stepIn(s, tmp));
 		}
